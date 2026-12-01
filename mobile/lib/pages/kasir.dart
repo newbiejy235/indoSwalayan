@@ -867,6 +867,7 @@ class _ScanerState extends State<Scaner> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
       body: SafeArea(
@@ -901,7 +902,7 @@ class _ScanerState extends State<Scaner> {
 
             // Kamera scanner
             Container(
-              width: 350,
+              width: screenWidth,
               height: 220,
               margin: const EdgeInsets.symmetric(horizontal: 20),
               decoration: BoxDecoration(
