@@ -12,7 +12,7 @@ const ProductRequest = () => {
         {/* TICKET */}
         <div className="grid grid-cols-1 items-stretch gap-0 lg:grid-cols-[1fr_28px_1fr]">
           {/* LEFT PANEL */}
-          <div className="rounded-[24px] border-4 border-[#1C393F] bg-[#B8A85D] p-3 shadow-[0_8px_0_#1C393F]">
+          <div className="hidden rounded-[24px] border-4 border-[#1C393F] bg-[#B8A85D] p-3 shadow-[0_8px_0_#1C393F] lg:block">
             <div className="flex h-full flex-col items-center justify-between rounded-[16px] border-2 border-dotted border-white/85 p-6 text-center sm:p-8">
               <div className="my-auto flex flex-col items-center py-6">
                 <img
@@ -35,8 +35,8 @@ const ProductRequest = () => {
           </div>
 
           {/* TICKET PERFORATION SEPARATOR */}
-          <div className="flex items-center justify-center py-2 lg:py-6">
-            <div className="h-3 w-4/5 border-y-4 border-dotted border-[#1C393F] bg-[#B8A85D] lg:h-full lg:w-3 lg:border-x-4 lg:border-y-0" />
+          <div className="hidden items-center justify-center py-6 lg:flex">
+            <div className="h-full w-3 border-x-4 border-dotted border-[#1C393F] bg-[#B8A85D]" />
           </div>
 
           {/* RIGHT PANEL */}
@@ -100,6 +100,25 @@ const ProductRequest = () => {
                         className="mb-1.5 inline-flex items-center gap-1.5 rounded-md bg-[#1C393F] px-2.5 py-0.5 [font-family:var(--font-poppins)] text-[11px] font-medium text-white"
                       >
                         product request
+                      </label>
+
+                      <input
+                        id="product"
+                        name="name"
+                        type="text"
+                        required
+                        maxLength={100}
+                        placeholder="Contoh: Sabun mandi Lifebuoy"
+                        className="h-[42px] w-full rounded-lg bg-[#E5E5E5] px-4 [font-family:var(--font-poppins)] text-xs text-[#1C393F] transition outline-none placeholder:text-[#1C393F]/45 focus:ring-2 focus:ring-[#EEBE20]"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="product"
+                        className="mb-1.5 inline-flex items-center gap-1.5 rounded-md bg-[#1C393F] px-2.5 py-0.5 [font-family:var(--font-poppins)] text-[11px] font-medium text-white"
+                      >
+                        name
                       </label>
 
                       <input

@@ -11,6 +11,14 @@ const links = [
 
 export default function Navbar() {
   const [active, setActive] = useState("home");
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const sections = ["home", "product", "contact"]
@@ -30,8 +38,14 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 flex w-full justify-center px-2 sm:px-4 md:fixed md:top-0 md:left-1/2 md:-translate-x-1/2">
-      <nav className="flex max-w-full items-center justify-between gap-4 overflow-x-auto rounded-b-[24px] bg-[#1C393F] px-5 py-3 text-white [font-family:var(--font-jakarta)] sm:gap-8 sm:rounded-b-[28px] sm:px-10 sm:py-4 md:gap-12 md:px-14">
+    <header className="fixed top-0 right-0 left-0 z-50 flex w-full justify-center md:right-auto md:left-1/2 md:w-auto md:-translate-x-1/2 md:px-4">
+      <nav
+        className={`flex w-full items-center justify-between gap-4 overflow-x-auto rounded-none px-5 py-3 text-white transition-all duration-300 [font-family:var(--font-jakarta)] md:w-auto md:max-w-full md:gap-12 md:rounded-b-[28px] md:px-14 md:py-4 ${
+          isScrolled
+            ? "border-b border-white/15 bg-[#1C393F]/75 shadow-sm backdrop-blur-md"
+            : "bg-[#1C393F]"
+        }`}
+      >
         <img
           src="/images/logoPutih2.png"
           alt="IndoSwalayan"
