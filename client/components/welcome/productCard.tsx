@@ -1,93 +1,80 @@
 "use client"
 
+import { useState } from "react"
 import { formatRupiah } from "@/utils/product"
 import type { Product, StockStatus } from "@/utils/productType"
 
-const STATUS: Record<
-  StockStatus,
-  { label: string; bg: string; text: string; dot: string }
-> = {
-  available: {
-    label: "Tersedia",
-    bg: "#E8F4E8",
-    text: "#26743B",
-    dot: "#2E9D50",
-  },
-  low: {
-    label: "Stok menipis",
-    bg: "#FFF2D9",
-    text: "#A7650B",
-    dot: "#E49A20",
-  },
-  out: {
-    label: "Stok habis",
-    bg: "#FCE9E7",
-    text: "#B83C32",
-    dot: "#D94A40",
-  },
+const STATUS: Record<StockStatus, { label: string; dot: string }> = {
+  available: { label: "in stock", dot: "#2E9D50" },
+  low: { label: "low stock", dot: "#EEBE20" },
+  out: { label: "out of stock", dot: "#D94A40" },
 }
 
 export default function ProductCard({ product }: { product: Product }) {
+  const [open, setOpen] = useState(false)
   const status = STATUS[product.status]
 
   return (
-    <article
-      title={product.name}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E9E3D3] bg-white shadow-[0_2px_10px_rgba(60,51,32,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-[#D9CBA8] hover:shadow-[0_10px_25px_rgba(60,51,32,0.10)]"
-    >
-      {/* PRODUCT IMAGE */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F5F1E7]">
+    // pl-12 = ruang untuk setengah gambar yang keluar dari container
+    <article className="relative pl-12">
+      {/* PRODUCT IMAGE (setengah keluar container, posisi tetap saat expand) */}
+      <div className="pointer-events-none absolute top-3 left-0 z-10 h-24 w-24 overflow-hidden rounded-[20px] bg-[#F8E6C2] shadow-md">
         {product.image ? (
           <img
             src={product.image}
             alt={product.name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-[#A69A7C]">
-            <span className="text-4xl">🛒</span>
-            <span className="text-xs font-medium">Gambar tidak tersedia</span>
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-[#1C393F]/60">
+            <span className="text-2xl">🛒</span>
+            <span className="text-[10px] font-medium">No image</span>
           </div>
         )}
-
-        {/* STOCK BADGE */}
-        <div
-          className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 shadow-sm"
-          style={{
-            backgroundColor: status.bg,
-            color: status.text,
-          }}
-        >
-          <span
-            className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: status.dot }}
-          />
-
-          <span className="font-body text-[11px] font-semibold">
-            {status.label}
-          </span>
-        </div>
       </div>
 
-      {/* PRODUCT INFORMATION */}
-      <div className="flex flex-1 flex-col justify-between gap-3 p-3.5 sm:p-4">
-        <div>
-          <h3 className="font-display line-clamp-2 min-h-[42px] text-sm leading-relaxed font-semibold text-[#3C3320] sm:text-[15px]">
-            {product.name}
-          </h3>
-        </div>
-
-        {/* PRICE */}
-        <div className="flex items-end justify-between gap-2 border-t border-[#EEE9DC] pt-3">
+      {/* CONTAINER */}
+      <div className="overflow-hidden rounded-[20px] bg-[#1C393F] text-white">
+        {/* HEADER (area yang diklik) */}
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="flex h-[120px] w-full cursor-pointer flex-col justify-between py-4 pr-5 pl-[64px] text-left"
+        >
           <div className="min-w-0">
-            <p className="font-body mb-1 text-[10px] text-[#968A71] sm:text-xs">
-              Harga produk
+            <h3 className="line-clamp-1 [font-family:var(--font-jakarta)] text-lg font-medium text-white">
+              {product.name}
+            </h3>
+            <p className="mt-1 [font-family:var(--font-poppins)] text-xs text-white/90">
+              Price : {formatRupiah(product.price)}
             </p>
+          </div>
 
-            <p className="font-display text-base font-bold tracking-tight text-[#3C3320] sm:text-lg">
-              {formatRupiah(product.price)}
-            </p>
+          <div className="flex items-center justify-end gap-1.5">
+            <span
+              className="h-3 w-3 shrink-0 rounded-full"
+              style={{ backgroundColor: status.dot }}
+            />
+            <span className="[font-family:var(--font-poppins)] text-xs text-white underline underline-offset-2">
+              {status.label}
+            </span>
+          </div>
+        </button>
+
+        {/* DESCRIPTION (expand ke bawah) */}
+        <div
+          className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+            open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+          }`}
+        >
+          <div className="overflow-hidden">
+            <div className="mx-5 border-t border-white/15 pt-3 pb-4">
+              <p className="[font-family:var(--font-poppins)] text-xs leading-relaxed text-white/80">
+                {product.description || "Belum ada deskripsi untuk produk ini."}
+              </p>
+            </div>
           </div>
         </div>
       </div>

@@ -31,21 +31,34 @@ export default function ProductGrid({
       id="product"
       className="mx-auto max-w-[1300px] px-4 pt-12 pb-20 sm:px-12 sm:pt-16 sm:pb-28"
     >
-      <input
-        type="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search product by name.."
-        aria-label="Cari produk berdasarkan nama"
-        className="font-body w-full max-w-[520px] rounded-xl bg-white px-4 py-3 text-black transition-shadow outline-none placeholder:font-light placeholder:text-black focus:ring-4 focus:ring-[#ddbe57] sm:px-6 sm:py-3.5"
-      />
+      {/* Section Header */}
+      <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+        <div className="flex flex-col items-start [font-family:var(--font-jakarta)]">
+          <span className="rounded-t-xl rounded-br-xl bg-[#EEBE20] px-6 py-1.5 text-base font-bold text-[#1C393F] sm:text-lg">
+            Product
+          </span>
+          <span className="-mt-1 ml-6 rounded-b-xl rounded-tr-xl bg-[#1C393F] px-7 py-1.5 text-base font-bold text-white sm:text-lg">
+            Catalog
+          </span>
+        </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-6 sm:mt-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4 lg:gap-10">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search.."
+          aria-label="Cari produk berdasarkan nama"
+          className="w-full rounded-xl bg-[#B8A85D] px-5 py-3 [font-family:var(--font-poppins)] text-sm text-white transition-shadow outline-none placeholder:font-normal placeholder:text-white/85 focus:ring-2 focus:ring-[#EEBE20] sm:max-w-[360px]"
+        />
+      </div>
+
+      {/* Product Grid */}
+      <div className="mt-10 grid grid-cols-1 gap-6 sm:mt-12 md:grid-cols-2 md:gap-8">
         {loading &&
-          Array.from({ length: 8 }).map((_, i) => (
+          Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className="aspect-square animate-pulse rounded-[32px] bg-[#EDE1B5]"
+              className="h-32 animate-pulse rounded-[20px] bg-[#B8A85D]/40"
             />
           ))}
 
@@ -55,11 +68,11 @@ export default function ProductGrid({
       </div>
 
       {error && (
-        <div className="font-body mt-6 flex flex-col items-start gap-4">
+        <div className="mt-6 flex flex-col items-start gap-4 [font-family:var(--font-poppins)] text-[#1C393F]">
           <p>{error}</p>
           <button
             onClick={onRetry}
-            className="rounded-full bg-black px-6 py-2.5 text-white transition-all duration-300 hover:bg-[#EEBE20] hover:text-black active:scale-95"
+            className="rounded-full bg-[#1C393F] px-6 py-2.5 text-sm font-medium text-white transition-all duration-300 hover:bg-[#EEBE20] hover:text-[#1C393F] active:scale-95"
           >
             Muat ulang
           </button>
@@ -67,7 +80,7 @@ export default function ProductGrid({
       )}
 
       {!loading && !error && filtered.length === 0 && (
-        <p className="font-body mt-6">
+        <p className="mt-8 [font-family:var(--font-poppins)] text-sm text-[#1C393F]">
           {query
             ? `Tidak ada produk dengan nama “${query}”.`
             : "Belum ada produk."}

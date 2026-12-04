@@ -12,7 +12,7 @@ export default function HomePage() {
   const { products, loading, error, reload } = useProducts()
 
   return (
-    <div className="bg-[#E9D58E]">
+    <div className="min-h-screen overflow-x-hidden bg-[#F8E6C2] [font-family:var(--font-poppins)]">
       <Navbar />
       <main>
         <Hero />
