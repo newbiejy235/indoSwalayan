@@ -182,12 +182,11 @@ export const requestOtp = async (req: Request, res: Response) => {
 
 export const resetPassword = async (req: Request, res: Response) => {
   try {
-    const { email, accountType, otp, newPassword } = req.body;
+    const { email, otp, newPassword } = req.body;
 
     // Validasi input
     if (
       typeof email !== "string" ||
-      typeof accountType !== "string" ||
       typeof otp !== "string" ||
       typeof newPassword !== "string"
     ) {
@@ -196,13 +195,16 @@ export const resetPassword = async (req: Request, res: Response) => {
       });
     }
 
-    if (!["pemilik", "kasir"].includes(accountType)) {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (
+      normalizedEmail.length > 30 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)
+    ) {
       return res.status(400).json({
-        message: "Role tidak valid",
+        message: "Format email tidak valid",
       });
     }
-
-    const normalizedEmail = email.trim().toLowerCase();
 
     if (!/^\d{6}$/.test(otp)) {
       return res.status(400).json({
@@ -216,14 +218,55 @@ export const resetPassword = async (req: Request, res: Response) => {
       });
     }
 
-    // Cari OTP terbaru yang belum digunakan
+    // =====================================
+    // CEK AKUN PEMILIK DAN KASIR
+    // =====================================
+
+    const [owner, cashier] = await Promise.all([
+      db
+        .select({ id: usersTable.id })
+        .from(usersTable)
+        .where(
+          and(
+            eq(usersTable.email, normalizedEmail),
+            eq(usersTable.role, "pemilik"),
+          ),
+        )
+        .limit(1),
+
+      db
+        .select({ id: karyawan.id })
+        .from(karyawan)
+        .where(
+          and(eq(karyawan.email, normalizedEmail), eq(karyawan.role, "kasir")),
+        )
+        .limit(1),
+    ]);
+
+    // Tentukan tipe akun
+    const accountType: "pemilik" | "kasir" | null = owner[0]
+      ? "pemilik"
+      : cashier[0]
+        ? "kasir"
+        : null;
+
+    if (!accountType) {
+      return res.status(400).json({
+        message: "OTP tidak ditemukan atau tidak valid",
+      });
+    }
+
+    // =====================================
+    // CARI OTP TERBARU
+    // =====================================
+
     const [resetOtp] = await db
       .select()
       .from(passwordResetOtps)
       .where(
         and(
           eq(passwordResetOtps.email, normalizedEmail),
-          eq(passwordResetOtps.accountType, accountType as "pemilik" | "kasir"),
+          eq(passwordResetOtps.accountType, accountType),
           isNull(passwordResetOtps.usedAt),
         ),
       )
@@ -236,14 +279,20 @@ export const resetPassword = async (req: Request, res: Response) => {
       });
     }
 
-    // Cek expired
+    // =====================================
+    // CEK EXPIRED
+    // =====================================
+
     if (resetOtp.expiresAt.getTime() <= Date.now()) {
       return res.status(400).json({
         message: "OTP sudah kedaluwarsa",
       });
     }
 
-    // Cek maksimal percobaan
+    // =====================================
+    // CEK MAKSIMAL PERCOBAAN
+    // =====================================
+
     const maxAttempts = Number(process.env.OTP_MAX_ATTEMPTS || 5);
 
     if (resetOtp.attempts >= maxAttempts) {
@@ -252,7 +301,10 @@ export const resetPassword = async (req: Request, res: Response) => {
       });
     }
 
-    // Verifikasi OTP
+    // =====================================
+    // VERIFIKASI OTP
+    // =====================================
+
     const isValidOtp = compareOtp(otp, resetOtp.otpHash);
 
     if (!isValidOtp) {
@@ -261,14 +313,22 @@ export const resetPassword = async (req: Request, res: Response) => {
         .set({
           attempts: sql`${passwordResetOtps.attempts} + 1`,
         })
-        .where(eq(passwordResetOtps.id, resetOtp.id));
+        .where(
+          and(
+            eq(passwordResetOtps.id, resetOtp.id),
+            isNull(passwordResetOtps.usedAt),
+          ),
+        );
 
       return res.status(400).json({
         message: "OTP yang dimasukkan salah",
       });
     }
 
-    // Hash password baru
+    // =====================================
+    // HASH PASSWORD BARU
+    // =====================================
+
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
     // =====================================
@@ -281,14 +341,21 @@ export const resetPassword = async (req: Request, res: Response) => {
         .set({
           password: hashedPassword,
         })
-        .where(eq(usersTable.email, normalizedEmail));
+        .where(
+          and(
+            eq(usersTable.email, normalizedEmail),
+            eq(usersTable.role, "pemilik"),
+          ),
+        );
     } else {
       await db
         .update(karyawan)
         .set({
           password: hashedPassword,
         })
-        .where(eq(karyawan.email, normalizedEmail));
+        .where(
+          and(eq(karyawan.email, normalizedEmail), eq(karyawan.role, "kasir")),
+        );
     }
 
     // =====================================
@@ -300,7 +367,12 @@ export const resetPassword = async (req: Request, res: Response) => {
       .set({
         usedAt: new Date(),
       })
-      .where(eq(passwordResetOtps.id, resetOtp.id));
+      .where(
+        and(
+          eq(passwordResetOtps.id, resetOtp.id),
+          isNull(passwordResetOtps.usedAt),
+        ),
+      );
 
     return res.status(200).json({
       message: "Password berhasil diperbarui",
