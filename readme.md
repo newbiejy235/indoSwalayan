@@ -1,20 +1,45 @@
-# indoSwalayan
+<p align="center">
+  <img src="client/public/images/indoSwalayan2.png" width="150" alt="indoSwalayan Logo">
+</p>
 
-\<p align="center">
-&#x20; \<strong>Modern Point of Sales System for Grocery Stores\</strong>
-\</p>
+<h1 align="center">indoSwalayan</h1>
 
-\<p align="center">
-&#x20; Sistem kasir digital untuk membantu pengelolaan produk, stok, transaksi, dan aktivitas penjualan toko secara lebih efisien.
-\</p>
+<p align="center">
+  <strong>Modern Point of Sales System for Grocery Stores</strong>
+</p>
 
-\<p align="center">
-&#x20; \<img src="GANTI_DENGAN_URL_LOGO" width="150" alt="indoSwalayan Logo">
-\</p>
+<p align="center">
+  Sistem kasir digital untuk membantu pengelolaan produk, stok, transaksi, dan aktivitas penjualan toko secara lebih efisien.
+</p>
+
+<p align="center">
+  <a href="https://github.com/newbiejy235/indoSwalayan/releases/tag/v1.0.0">
+    <img src="https://img.shields.io/badge/Download-Android_APK-2ea44f?style=for-the-badge&logo=android" alt="Download Android APK">
+  </a>
+</p>
 
 ---
 
-## 📌 About The Project
+## Daftar Isi
+
+- [Tentang Proyek](#tentang-proyek)
+- [Tujuan Proyek](#tujuan-proyek)
+- [Fitur](#fitur)
+- [Tech Stack](#tech-stack)
+- [Arsitektur Proyek](#arsitektur-proyek)
+- [Struktur Proyek](#struktur-proyek)
+- [Requirements](#requirements)
+- [Installation & Setup](#installation--setup)
+- [Environment Configuration](#environment-configuration)
+- [Android Application](#android-application)
+- [Payment Integration](#payment-integration)
+- [Deployment](#deployment)
+- [Testing](#testing)
+- [Security](#security)
+- [Contribution](#contribution)
+- [License](#license)
+
+## Tentang Proyek
 
 **indoSwalayan** adalah aplikasi Point of Sales (POS) yang dirancang untuk membantu operasional toko swalayan atau toko kelontong.
 
@@ -27,7 +52,7 @@ indoSwalayan terdiri dari dua aplikasi utama:
 
 Kedua aplikasi terhubung melalui backend API dan database yang sama.
 
-## 🎯 Project Objectives
+## Tujuan Proyek
 
 - Mengurangi kesalahan perhitungan transaksi.
 - Mempermudah pengelolaan produk dan harga.
@@ -36,20 +61,22 @@ Kedua aplikasi terhubung melalui backend API dan database yang sama.
 - Mempermudah pencatatan dan pemantauan penjualan.
 - Meningkatkan efisiensi operasional toko.
 
-## ✨ Features
+## Fitur
 
-### 👨‍💼 Owner / Pemilik
+### Owner / Pemilik
 
 - Authentication (Login).
 - Dashboard untuk melihat ringkasan aktivitas toko.
+- Melihat statistik penjualan, pendapatan, dan produk terpopuler.
 - Employee Management.
 - Menambahkan akun karyawan/kasir.
 - Product Management (Create, Read, Update, Delete).
 - Mengelola informasi dan harga produk.
 - Mengelola stok barang.
 - Memantau data transaksi dan penjualan.
+- Reset password melalui OTP email.
 
-### 🧑‍💻 Cashier / Kasir
+### Cashier / Kasir
 
 - Authentication (Login).
 - Barcode Scanner menggunakan kamera perangkat.
@@ -60,28 +87,30 @@ Kedua aplikasi terhubung melalui backend API dan database yang sama.
 - Cash Payment.
 - Non-Cash Payment melalui Midtrans.
 - Invoice transaksi.
+- Mengubah password akun.
 
-## 🛠️ Tech Stack
+## Tech Stack
 
-| Category           | Technology                      |
-| ------------------ | ------------------------------- |
-| Frontend Web       | Next.js, React, TypeScript      |
-| Styling            | Tailwind CSS                    |
-| Backend            | Node.js, Express.js, TypeScript |
-| ORM                | Drizzle ORM                     |
-| Database           | PostgreSQL                      |
-| Authentication     | JWT, bcryptjs                   |
-| Image Storage      | Cloudinary                      |
-| Payment Gateway    | Midtrans                        |
-| Mobile Application | Flutter, Dart                   |
-| HTTP Client        | Axios, HTTP                     |
-| Deployment         | Vercel                          |
+| Category           | Technology                                                    |
+| ------------------ | ------------------------------------------------------------- |
+| Frontend Web       | Next.js 16, React 19, TypeScript                              |
+| Styling            | Tailwind CSS v4, shadcn/ui                                    |
+| Backend            | Node.js, Express.js 5, TypeScript                             |
+| ORM                | Drizzle ORM                                                   |
+| Database           | PostgreSQL (Neon)                                             |
+| Authentication     | JWT, bcryptjs                                                 |
+| Image Storage      | Cloudinary, Multer                                            |
+| Payment Gateway    | Midtrans                                                      |
+| Email / OTP        | Nodemailer, OTP                                               |
+| Mobile Application | Flutter, Dart, mobile_scanner, http, webview_flutter          |
+| Deployment         | Vercel                                                        |
 
-## 🏗️ Project Architecture
+## Arsitektur Proyek
 
 ```text
                  +------------------+
                  |    PostgreSQL    |
+                 |      (Neon)      |
                  +--------^---------+
                           |
                  +--------+---------+
@@ -99,40 +128,48 @@ Kedua aplikasi terhubung melalui backend API dan database yang sama.
             Owner                  Cashier
 ```
 
-## 📂 Project Structure
+## Struktur Proyek
 
 ```text
 indoSwalayan/
 │
 ├── backend/
 │   ├── src/
-│   ├── drizzle/
+│   │   ├── config/
+│   │   ├── controller/
+│   │   ├── middleware/
+│   │   ├── routes/
+│   │   ├── utils/
+│   │   ├── validation/
+│   │   └── index.ts
+│   ├── drizzle.config.ts
 │   ├── package.json
 │   └── .env.example
 │
 ├── client/
 │   ├── app/
 │   ├── components/
+│   ├── hooks/
 │   ├── lib/
+│   ├── public/
+│   ├── utils/
 │   └── package.json
 │
 ├── mobile/
 │   ├── lib/
 │   ├── android/
+│   ├── ios/
 │   ├── images/
 │   ├── pubspec.yaml
 │   └── ...
-│
-├── releases/
-│   └── android/
 │
 ├── README.md
 └── LICENSE
 ```
 
-_Catatan: Struktur di atas merupakan gambaran direktori utama. Sesuaikan dengan struktur aktual repository._
+Catatan: File APK tidak disimpan di dalam repository. File distribusi Android tersedia melalui **GitHub Releases**.
 
-## ⚙️ Requirements
+## Requirements
 
 Pastikan perangkat sudah memiliki:
 
@@ -142,9 +179,10 @@ Pastikan perangkat sudah memiliki:
 - Flutter SDK
 - Dart SDK
 - Android Studio / Android SDK
-- PostgreSQL Database
+- PostgreSQL Database (Neon)
 - Akun Cloudinary
 - Akun Midtrans (untuk pembayaran non-tunai)
+- Akun SMTP email (untuk OTP reset password)
 
 Periksa instalasi:
 
@@ -155,7 +193,7 @@ flutter --version
 dart --version
 ```
 
-## 🚀 Installation & Setup
+## Installation & Setup
 
 ### 1. Clone Repository
 
@@ -205,7 +243,11 @@ Jalankan backend:
 npm run dev
 ```
 
-Backend siap digunakan setelah server berhasil berjalan.
+Backend berjalan pada:
+
+```text
+http://localhost:8000
+```
 
 ### 3. Web Client Setup
 
@@ -221,7 +263,11 @@ Install dependencies:
 npm install
 ```
 
-Konfigurasikan alamat backend API sesuai konfigurasi pada source code.
+Buat file `.env.local`:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
 
 Jalankan aplikasi:
 
@@ -262,7 +308,11 @@ Periksa perangkat yang tersedia:
 flutter devices
 ```
 
-Sesuaikan konfigurasi Base URL API dengan alamat backend yang digunakan.
+Base URL API pada mobile dapat disesuaikan di:
+
+```text
+lib/service/api.dart
+```
 
 Jalankan aplikasi:
 
@@ -272,7 +322,7 @@ flutter run
 
 **Catatan:** Untuk Android Emulator standar, localhost komputer dapat diakses melalui `10.0.2.2`. Untuk perangkat fisik, gunakan alamat IP komputer yang dapat dijangkau perangkat.
 
-## 🔐 Environment Configuration
+## Environment Configuration
 
 ### Backend Environment Variables
 
@@ -285,12 +335,15 @@ Buat file `.env` pada folder backend.
 | CLOUDINARY_URL      | Cloudinary configuration     |
 | SMTP_HOST           | SMTP server host             |
 | SMTP_PORT           | SMTP server port             |
+| SMTP_SECURE         | SMTP secure connection       |
 | SMTP_USER           | SMTP email account           |
 | SMTP_PASS           | SMTP password                |
 | MAIL_FROM           | Sender email                 |
 | OTP_SECRET          | OTP security secret          |
 | OTP_EXPIRES_MINUTES | OTP expiration time          |
 | OTP_MAX_ATTEMPTS    | Maximum OTP attempts         |
+| SECRET              | Midtrans server key          |
+| NEXT_PUBLIC_CLIENT  | Midtrans client key          |
 
 Contoh:
 
@@ -310,6 +363,9 @@ MAIL_FROM="POS System <your_email>"
 OTP_SECRET=your_otp_secret
 OTP_EXPIRES_MINUTES=5
 OTP_MAX_ATTEMPTS=5
+
+SECRET=your_midtrans_server_key
+NEXT_PUBLIC_CLIENT=your_midtrans_client_key
 ```
 
 **Important:** Jangan pernah mengunggah file `.env` atau membagikan secret key ke publik.
@@ -318,30 +374,33 @@ OTP_MAX_ATTEMPTS=5
 
 Web dan mobile harus menggunakan alamat backend API yang sesuai.
 
-| Application       | API Base URL            |
-| ----------------- | ----------------------- |
-| Local Development | `http://localhost:PORT` |
-| Android Emulator  | `http://10.0.2.2:PORT`  |
-| Production        | `ISI_URL_BACKEND_KAMU`  |
+| Application       | API Base URL                     |
+| ----------------- | -------------------------------- |
+| Local Development | `http://localhost:8000`          |
+| Android Emulator  | `http://10.0.2.2:8000`           |
+| Production        | `https://indo-swalayan.vercel.app` |
 
 Ganti alamat dan port sesuai konfigurasi backend.
 
-## 📱 Android Application
+## Android Application
 
 Aplikasi Android digunakan oleh kasir untuk melakukan transaksi penjualan.
 
 **Download Application:**
 
-[Download indoSwalayan APK](releases/android/)
+[Download indoSwalayan APK v1.0.0](https://github.com/newbiejy235/indoSwalayan/releases/download/v1.0.0/app-release.apk)
 
-| Information             | Details          |
-| ----------------------- | ---------------- |
-| Application Name        | indoSwalayan     |
-| Platform                | Android          |
-| Framework               | Flutter          |
-| Current Version         | 1.0.0            |
-| Minimum Android Version | ISI_VERSI        |
-| Package Name            | ISI_PACKAGE_NAME |
+| Information             | Details                  |
+| ----------------------- | ------------------------ |
+| Application Name        | indoSwalayan             |
+| Platform                | Android                  |
+| Framework               | Flutter                  |
+| Current Version         | 1.0.0                    |
+| Release Date            | 2026-12-05               |
+| Minimum Android Version | Android 7.0 (API 24)     |
+| Package Name            | `com.example.mobile`     |
+| APK File                | `app-release.apk`        |
+| Build Type              | Release                  |
 
 ### Build APK
 
@@ -365,9 +424,32 @@ Hasil APK:
 build/app/outputs/flutter-apk/app-release.apk
 ```
 
-Simpan APK hasil build ke folder `releases/android/`.
+### Installation
 
-## 💳 Payment Integration
+1. Download file APK.
+2. Buka file APK pada perangkat Android.
+3. Izinkan instalasi dari sumber yang diizinkan jika diminta.
+4. Tekan Install.
+5. Buka aplikasi indoSwalayan.
+
+### Version History
+
+#### v1.0.0
+
+**Release Date:** 2026-12-05
+
+Changes:
+
+- Initial release.
+- Login kasir dan owner.
+- Barcode scanner menggunakan kamera perangkat.
+- Shopping cart dan pengaturan kuantitas produk.
+- Pembayaran tunai dan non-tunai melalui Midtrans.
+- Invoice transaksi.
+- Dashboard, pengelolaan produk, pengelolaan karyawan, dan riwayat transaksi pada web owner.
+- Reset password melalui OTP email.
+
+## Payment Integration
 
 indoSwalayan menggunakan Midtrans sebagai payment gateway untuk mendukung pembayaran non-tunai.
 
@@ -380,16 +462,16 @@ Pastikan konfigurasi Midtrans telah diatur dengan benar sebelum melakukan penguj
 
 Gunakan environment Sandbox untuk pengujian dan Production untuk transaksi sebenarnya.
 
-## ☁️ Deployment
+## Deployment
 
-| Component           | Platform              |
-| ------------------- | --------------------- |
-| Web Application     | Vercel                |
-| Backend API         | ISI PLATFORM          |
-| Database            | PostgreSQL / Neon     |
-| Image Storage       | Cloudinary            |
-| Payment Gateway     | Midtrans              |
-| Android Application | APK / GitHub Releases |
+| Component           | Platform                              |
+| ------------------- | ------------------------------------- |
+| Web Application     | Vercel                                |
+| Backend API         | Vercel (`https://indo-swalayan.vercel.app`) |
+| Database            | PostgreSQL / Neon                     |
+| Image Storage       | Cloudinary                            |
+| Payment Gateway     | Midtrans                              |
+| Android Application | APK / GitHub Releases                 |
 
 ### Deployment Steps
 
@@ -402,7 +484,7 @@ Gunakan environment Sandbox untuk pengujian dan Production untuk transaksi seben
 7. Build APK release.
 8. Lakukan pengujian pada perangkat Android.
 
-## 🧪 Testing
+## Testing
 
 Sebelum aplikasi digunakan, lakukan pengujian terhadap:
 
@@ -414,9 +496,10 @@ Sebelum aplikasi digunakan, lakukan pengujian terhadap:
 - Pembayaran tunai.
 - Pembayaran non-tunai.
 - Pembuatan invoice.
+- Reset password melalui OTP.
 - Koneksi antara frontend dan backend.
 
-## 🔒 Security
+## Security
 
 Beberapa hal yang perlu diperhatikan:
 
@@ -428,7 +511,7 @@ Beberapa hal yang perlu diperhatikan:
 - Lindungi kredensial database dan payment gateway.
 - Lakukan backup database secara berkala.
 
-## 🤝 Contribution
+## Contribution
 
 Kontribusi sangat terbuka untuk pengembangan proyek ini.
 
@@ -451,7 +534,7 @@ git commit -m "feat: add new feature"
 git push origin feature/new-feature
 ```
 
-## 📄 License
+## License
 
 Proyek ini menggunakan **MIT License**.
 
@@ -459,50 +542,10 @@ Lihat file [LICENSE](LICENSE) untuk informasi lebih lanjut.
 
 ---
 
-\<p align="center"> Developed by \<a href="[https://github.com/newbiejy235](https://github.com/newbiejy235)">newbiejy235\</a> \</p>
+<p align="center">
+  Developed by <a href="https://github.com/newbiejy235">newbiejy235</a>
+</p>
 
-\<p align="center"> \<strong>indoSwalayan — Simplify Your Store Management.\</strong> \</p>
-
-# indoSwalayan Android Releases
-
-Folder ini berisi file distribusi aplikasi Android indoSwalayan.
-
-## Latest Release
-
-| Information  | Details                 |
-| ------------ | ----------------------- |
-| Version      | v1.0.0                  |
-| Release Date | YYYY-MM-DD              |
-| Platform     | Android                 |
-| Build        | Release                 |
-| APK File     | indoSwalayan-v1.0.0.apk |
-
-## Download
-
-Pilih versi aplikasi yang ingin diunduh:
-
-- [![Download APK](https://img.shields.io/badge/Download-Android_APK-2ea44f?style=for-the-badge&logo=android)](https://github.com/newbiejy235/indoSwalayan/releases/download/v1.0.0/app-release.apk)
-
-## Installation
-
-1. Download file APK.
-2. Buka file APK pada perangkat Android.
-3. Izinkan instalasi dari sumber yang diizinkan jika diminta.
-4. Tekan Install.
-5. Buka aplikasi indoSwalayan.
-
-## Version History
-
-### v1.0.0
-
-**Release Date:** YYYY-MM-DD
-
-Changes:
-
-- Initial release.
-- ISI FITUR UTAMA.
-- ISI PERBAIKAN.
-
----
-
-For newer versions, update this documentation accordingly.
+<p align="center">
+  <strong>indoSwalayan — Simplify Your Store Management.</strong>
+</p>
