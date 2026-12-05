@@ -463,7 +463,6 @@ Lihat file [LICENSE](LICENSE) untuk informasi lebih lanjut.
 
 \<p align="center"> \<strong>indoSwalayan — Simplify Your Store Management.\</strong> \</p>
 
-
 # indoSwalayan Android Releases
 
 Folder ini berisi file distribusi aplikasi Android indoSwalayan.
@@ -482,7 +481,7 @@ Folder ini berisi file distribusi aplikasi Android indoSwalayan.
 
 Pilih versi aplikasi yang ingin diunduh:
 
-- [indoSwalayan v1.0.0](./indoSwalayan-v1.0.0.apk)
+- [![Download APK](https://img.shields.io/badge/Download-Android_APK-2ea44f?style=for-the-badge&logo=android)](https://github.com/newbiejy235/indoSwalayan/releases/latest/download/indoSwalayan-v1.0.0.apk)
 
 ## Installation
 

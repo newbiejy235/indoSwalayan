@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
+import 'package:mobile/pages/auth/change_password.dart';
 import 'package:mobile/pages/kasir.dart';
 import 'package:mobile/service/api.dart';
 
@@ -82,7 +83,7 @@ class _LoginPageState extends State<LoginPage> {
       if (passwordController.text.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Email harus di isi'),
+            content: Text('Password harus di isi'),
             backgroundColor: Colors.red,
             duration: Duration(seconds: 2), // Lama tampil di layar
           ),
@@ -277,6 +278,20 @@ class _LoginPageState extends State<LoginPage> {
                       },
                       icon: const Icon(Icons.key),
                       label: const Text('Login'),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ChangePasswordPage(),
+                        ),
+                      );
+                    },
+                    child: const Text(
+                      'Lupa password? Ganti password',
+                      style: TextStyle(color: Color(0xFF0134FF)),
                     ),
                   ),
                 ],
