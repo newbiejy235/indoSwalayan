@@ -481,7 +481,7 @@ Folder ini berisi file distribusi aplikasi Android indoSwalayan.
 
 Pilih versi aplikasi yang ingin diunduh:
 
-- [![Download APK](https://img.shields.io/badge/Download-Android_APK-2ea44f?style=for-the-badge&logo=android)](https://github.com/newbiejy235/indoSwalayan/releases/latest/download/indoSwalayan-v1.0.0.apk)
+- [![Download APK](https://img.shields.io/badge/Download-Android_APK-2ea44f?style=for-the-badge&logo=android)](https://github.com/newbiejy235/indoSwalayan/releases/download/v1.0.0/app-release.apk)
 
 ## Installation
 
