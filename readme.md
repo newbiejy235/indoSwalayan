@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="client/public/images/indoSwalayan2.png" width="150" alt="indoSwalayan Logo">
+  <img src="client/public/images/logoPutih2.png" width="150" alt="indoSwalayan Logo">
 </p>
 
 <h1 align="center">indoSwalayan</h1>
