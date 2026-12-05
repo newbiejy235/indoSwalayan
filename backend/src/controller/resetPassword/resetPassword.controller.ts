@@ -52,18 +52,12 @@ const compareOtp = (otp: string, storedHash: string): boolean => {
 
 export const requestOtp = async (req: Request, res: Response) => {
   try {
-    const { email, accountType } = req.body;
+    const { email } = req.body;
 
     // Validasi input
-    if (typeof email !== "string" || typeof accountType !== "string") {
+    if (typeof email !== "string") {
       return res.status(400).json({
-        message: "Email dan role wajib diisi",
-      });
-    }
-
-    if (!["pemilik", "kasir"].includes(accountType)) {
-      return res.status(400).json({
-        message: "Role tidak valid",
+        message: "Email wajib diisi",
       });
     }
 
@@ -78,33 +72,37 @@ export const requestOtp = async (req: Request, res: Response) => {
       });
     }
 
-    // Cari akun berdasarkan role
-    let accountExists = false;
-
-    if (accountType === "pemilik") {
-      const [user] = await db
-        .select({
-          id: usersTable.id,
-        })
+    // Cari akun pemilik dan kasir secara bersamaan
+    const [owner, cashier] = await Promise.all([
+      db
+        .select({ id: usersTable.id })
         .from(usersTable)
-        .where(eq(usersTable.email, normalizedEmail))
-        .limit(1);
+        .where(
+          and(
+            eq(usersTable.email, normalizedEmail),
+            eq(usersTable.role, "pemilik"),
+          ),
+        )
+        .limit(1),
 
-      accountExists = !!user;
-    } else {
-      const [cashier] = await db
-        .select({
-          id: karyawan.id,
-        })
+      db
+        .select({ id: karyawan.id })
         .from(karyawan)
-        .where(eq(karyawan.email, normalizedEmail))
-        .limit(1);
+        .where(
+          and(eq(karyawan.email, normalizedEmail), eq(karyawan.role, "kasir")),
+        )
+        .limit(1),
+    ]);
 
-      accountExists = !!cashier;
-    }
+    // Tentukan tipe akun
+    const accountType: "pemilik" | "kasir" | null = owner[0]
+      ? "pemilik"
+      : cashier[0]
+        ? "kasir"
+        : null;
 
     // Hindari email enumeration
-    if (!accountExists) {
+    if (!accountType) {
       return res.status(200).json({
         message: "Jika email terdaftar, OTP akan dikirim.",
       });
@@ -130,7 +128,7 @@ export const requestOtp = async (req: Request, res: Response) => {
       .where(
         and(
           eq(passwordResetOtps.email, normalizedEmail),
-          eq(passwordResetOtps.accountType, accountType as "pemilik" | "kasir"),
+          eq(passwordResetOtps.accountType, accountType),
           isNull(passwordResetOtps.usedAt),
         ),
       );
@@ -140,7 +138,7 @@ export const requestOtp = async (req: Request, res: Response) => {
       .insert(passwordResetOtps)
       .values({
         email: normalizedEmail,
-        accountType: accountType as "pemilik" | "kasir",
+        accountType,
         otpHash,
         expiresAt,
       })
@@ -155,8 +153,7 @@ export const requestOtp = async (req: Request, res: Response) => {
         otp,
       });
     } catch (mailError) {
-      // Jika email gagal dikirim,
-      // nonaktifkan OTP yang baru dibuat.
+      // Nonaktifkan OTP jika pengiriman email gagal
       await db
         .update(passwordResetOtps)
         .set({
