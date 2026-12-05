@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation"
 import { Button } from "../ui/button"
 import userData from "@/utils/userData"
 import { useRouter } from "next/navigation"
+import { ChartNoAxesCombined } from "lucide-react"
 
 const Sidebar = () => {
   const router = useRouter()
@@ -34,6 +35,11 @@ const Sidebar = () => {
       name: "Product",
       href: "/product",
       icon: Box,
+    },
+    {
+      name: "Sales Report",
+      href: "/history",
+      icon: ChartNoAxesCombined,
     },
     {
       name: "back to home",

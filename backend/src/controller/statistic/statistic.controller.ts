@@ -1,6 +1,6 @@
 import { Response, Request } from "express";
 import { db } from "../../config/db";
-import { invoice, sales } from "../../config/schema";
+import { invoice, sales, products } from "../../config/schema";
 import { and, count, countDistinct, desc, eq, gte, lt, sum } from "drizzle-orm";
 
 // Validasi dan pengambilan periode
@@ -37,6 +37,7 @@ const getPeriod = (req: Request) => {
 
 export class Statistic {
   // 1. Statistik penjualan
+
   seller = async (req: Request, res: Response) => {
     try {
       const period = getPeriod(req);
@@ -48,7 +49,8 @@ export class Statistic {
         });
       }
 
-      const [data] = await db
+      // 1. Ambil ringkasan penjualan
+      const [summary] = await db
         .select({
           totalTransactions: countDistinct(sales.id),
           totalItemsSold: sum(invoice.quantity).mapWith(Number),
@@ -63,12 +65,68 @@ export class Statistic {
           ),
         );
 
+      // 2. Ambil seluruh transaksi dalam periode
+      const transactions = await db
+        .select({
+          saleId: sales.id,
+          invoiceNumber: sales.invoiceNumber,
+          createdAt: sales.createdAt,
+          total: sales.total,
+
+          productId: invoice.productId,
+          productName: invoice.productName,
+          productImage: products.imageUrl,
+          price: invoice.price,
+          quantity: invoice.quantity,
+          subtotal: invoice.subtotal,
+        })
+        .from(sales)
+        .leftJoin(invoice, eq(invoice.saleId, sales.id))
+        .leftJoin(products, eq(invoice.productId, products.id))
+        .where(
+          and(
+            eq(sales.status, "selesai"),
+            gte(sales.createdAt, period.start),
+            lt(sales.createdAt, period.end),
+          ),
+        )
+        .orderBy(desc(sales.createdAt));
+
+      // 3. Kelompokkan barang berdasarkan transaksi
+      const groupedTransactions = new Map();
+
+      for (const row of transactions) {
+        if (!groupedTransactions.has(row.saleId)) {
+          groupedTransactions.set(row.saleId, {
+            saleId: row.saleId,
+            invoiceNumber: row.invoiceNumber,
+            createdAt: row.createdAt,
+            total: row.total,
+            items: [],
+          });
+        }
+
+        if (row.productId !== null) {
+          groupedTransactions.get(row.saleId).items.push({
+            productId: row.productId,
+            productName: row.productName,
+            productImage: row.productImage,
+            price: row.price,
+            quantity: row.quantity,
+            subtotal: row.subtotal,
+          });
+        }
+      }
+
       return res.status(200).json({
         success: true,
-        message: "Berhasil mengambil statistik penjualan",
+        message: "Berhasil mengambil laporan penjualan",
         data: {
-          totalTransactions: Number(data.totalTransactions),
-          totalItemsSold: data.totalItemsSold ?? 0,
+          summary: {
+            totalTransactions: Number(summary.totalTransactions),
+            totalItemsSold: Number(summary.totalItemsSold ?? 0),
+          },
+          transactions: Array.from(groupedTransactions.values()),
         },
       });
     } catch (error) {
@@ -82,6 +140,7 @@ export class Statistic {
   };
 
   // 2. Produk paling laku
+
   popularProduct = async (req: Request, res: Response) => {
     try {
       const period = getPeriod(req);
@@ -97,11 +156,13 @@ export class Statistic {
         .select({
           productId: invoice.productId,
           productName: invoice.productName,
+          productImage: products.imageUrl,
           totalSold: sum(invoice.quantity).mapWith(Number),
           totalRevenue: sum(invoice.subtotal).mapWith(Number),
         })
         .from(invoice)
         .innerJoin(sales, eq(invoice.saleId, sales.id))
+        .leftJoin(products, eq(invoice.productId, products.id))
         .where(
           and(
             eq(sales.status, "selesai"),
@@ -109,7 +170,7 @@ export class Statistic {
             lt(sales.createdAt, period.end),
           ),
         )
-        .groupBy(invoice.productId, invoice.productName)
+        .groupBy(invoice.productId, invoice.productName, products.imageUrl)
         .orderBy(desc(sum(invoice.quantity)))
         .limit(10);
 
